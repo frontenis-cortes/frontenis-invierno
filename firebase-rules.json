@@ -1,0 +1,48 @@
+{
+  "rules": {
+    "frontenisCortes": { ".read": true, ".write": true },
+    "frontenisInvierno": {
+      "config": {
+        ".read": true,
+        ".write": "auth != null && auth.token.email_verified == true && auth.token.email == 'alvaro.lopezdelcorral@gmail.com'"
+      },
+      "matches": {
+        ".read": true,
+        ".write": "auth != null && auth.token.email_verified == true && auth.token.email == 'alvaro.lopezdelcorral@gmail.com'"
+      },
+      "parejas": {
+        ".read": "auth != null && auth.token.email_verified == true && auth.token.email == 'alvaro.lopezdelcorral@gmail.com'",
+        ".write": "auth != null && auth.token.email_verified == true && auth.token.email == 'alvaro.lopezdelcorral@gmail.com'"
+      },
+      "respuestas": {
+        ".read": "auth != null && auth.token.email_verified == true && auth.token.email == 'alvaro.lopezdelcorral@gmail.com'",
+        "$id": {
+          ".read": true,
+          ".write": true,
+          ".validate": "newData.hasChildren(['j1', 'j2', 'dias', 'actualizado'])",
+          "j1":          { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 40" },
+          "j2":          { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 40" },
+          "notas":       { ".validate": "newData.isString() && newData.val().length <= 300" },
+          "creado":      { ".validate": "newData.isNumber()" },
+          "actualizado": { ".validate": "newData.isNumber()" },
+          "dias": {
+            "$dia": {
+              ".validate": "newData.hasChildren(['modo'])",
+              "modo": { ".validate": "newData.val() === 'todo' || newData.val() === 'limites' || newData.val() === 'nada'" },
+              "no": {
+                "$i": {
+                  ".validate": "newData.hasChildren(['de', 'a'])",
+                  "de": { ".validate": "newData.isString() && newData.val().length === 5" },
+                  "a":  { ".validate": "newData.isString() && newData.val().length === 5" },
+                  "$x": { ".validate": false }
+                }
+              },
+              "$x": { ".validate": false }
+            }
+          },
+          "$otro": { ".validate": false }
+        }
+      }
+    }
+  }
+}
