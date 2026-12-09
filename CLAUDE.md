@@ -11,7 +11,7 @@ viernes y el sábado. Lo siguiente es el **cuadrante** (partidos, horarios y res
 | URL pública | <https://frontenis-cortes.github.io/frontenis-invierno/> |
 | Repositorio | `frontenis-cortes/frontenis-invierno`, rama `main`, raíz, GitHub Pages (tarda 1-2 min en publicar) |
 | Firebase | Proyecto `frontenis-cortes`, Realtime Database (europe-west1), ruta **`frontenisInvierno`** |
-| Organización | Entra con Google desde «Acceso organización», al pie de la página. Solo los correos de `ORG_EMAILS` |
+| Organización | Entra con Google desde «Acceso organización», al pie de la página. Solo los correos de `ORG_EMAILS` (Álvaro y Jorge) |
 
 ## Ficheros
 
