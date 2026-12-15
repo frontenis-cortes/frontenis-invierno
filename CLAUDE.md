@@ -41,8 +41,9 @@ frontenisInvierno/
 
 - El horario es fijo en el código (`SESIONES`): un frontón, 140 huecos de 15 min para grupos (S001…S140) y
   eliminatorias el domingo por la tarde: octavos O1…O8 (20 min), cuartos C1…C4 (25), semis SF1-SF2 (35) y final F.
-- Los ganadores pasan solos al siguiente cruce (`FEED`): C1 = ganador O1 contra ganador O2, etc. Los octavos los
-  rellena la organización (todavía no está decidido cuántos pasan de cada grupo).
+- Los ganadores pasan solos al siguiente cruce (`FEED`): C1 = ganador O1 contra ganador O2, etc. Los octavos
+  (`OCTAVOS`, cruces decididos por Jorge el 15/12/2026; A-E = grupos 1-5) se rellenan solos con la clasificación
+  cuando termina el grupo; el mejor 4.º, cuando terminan todos. La organización puede forzar una pareja a mano.
 - Clasificación de grupo: ganados, luego diferencia de tantos, luego tantos a favor (`standings`).
 - La organización edita cada partido (parejas y tantos), los nombres de cada grupo y las normas con el botón
   «Editar». Las normas no se ven hasta que se marcan como publicadas, y no se pueden publicar con [COMPLETAR].
@@ -84,4 +85,4 @@ frontenisInvierno/
 
 - Repartir los 140 partidos de grupos en los huecos cruzando las disponibilidades (`canPlay(r, d, t)`) y guardarlos
   en `matches/partidos`. Las respuestas repetidas: vale la más reciente (`matchAll()`).
-- Decidir con Jorge cuántas parejas pasan a octavos y cómo se cruzan, y completar las normas.
+- Completar las normas con Jorge (tantos por partido, no presentados, comidas).

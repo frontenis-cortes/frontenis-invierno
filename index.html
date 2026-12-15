@@ -849,6 +849,11 @@ const FASES = { grupos:"Fase de grupos", octavos:"Octavos de final", cuartos:"Cu
 const KO = { octavos:["O","Octavo"], cuartos:["C","Cuarto"], semis:["SF","Semifinal"], final:["F","Final"] };
 const FEED = { C1:["O1","O2"], C2:["O3","O4"], C3:["O5","O6"], C4:["O7","O8"], SF1:["C1","C2"], SF2:["C3","C4"], F:["SF1","SF2"] };
 const GRUPOS = ["g1","g2","g3","g4","g5"];
+/* Cruces de octavos decididos por la organización (A = Grupo 1 … E = Grupo 5; «4*» = mejor cuarto).
+   Pasan 16: las 3 primeras de cada grupo y el mejor 4.º. Mitad de arriba O1-O4, mitad de abajo O5-O8. */
+const OCTAVOS = { O1:["1A","3C"], O2:["2E","3B"], O3:["1D","3A"], O4:["2B","2C"],
+                  O5:["1B","3D"], O6:["1E","4*"], O7:["1C","3E"], O8:["2A","2D"] };
+const LETRA = { A:"g1", B:"g2", C:"g3", D:"g4", E:"g5" };
 const grupoNombre = g => "Grupo " + String(g).slice(1);
 const SLOTS = (function(){
   const out = [], cnt = {};
@@ -872,10 +877,33 @@ function parejasDe(g){ const x = ((S.mt.grupos || {})[g] || {}).parejas; return 
 function teamName(key){ if(!key) return ""; const p = String(key).split("-"); return parejasDe(p[0])[+p[1]] || ""; }
 function koTitle(sl){ return sl.fase === "final" ? "Gran final" : KO[sl.fase][1] + " " + sl.n; }
 function koFrom(id){ const sl = SLOT[id]; return "Ganador " + (sl.fase === "final" ? "final" : KO[sl.fase][1].toLowerCase() + " " + sl.n); }
+/* Caché de cálculos: se vacía cada vez que cambian los datos de matches */
+let CACHE = {};
+function cached(k, fn){ if(!(k in CACHE)) CACHE[k] = fn(); return CACHE[k]; }
+/* Clasificados para octavos: se rellenan solos cuando el grupo (o todos, para el mejor 4.º) ha terminado */
+function seedLabel(c){ return c === "4*" ? "Mejor 4.º" : c[0] + ".º " + grupoNombre(LETRA[c[1]]); }
+function groupDone(g){ return cached("done:" + g, () => { const n = parejasDe(g).length; if(n < 2) return false;
+  return SLOTS.filter(s => s.fase === "grupos").map(s => matchOf(s.id)).filter(m => m.has && m.grupo === g).length >= n * (n - 1) / 2; }); }
+function seedTeam(c){
+  return cached("seed:" + c, () => {
+    if(c === "4*"){
+      if(!GRUPOS.every(groupDone)) return "";
+      const fours = GRUPOS.map(g => standings(g)[3]).filter(Boolean).sort(cmpRows);
+      return fours.length ? fours[0].key : "";
+    }
+    const g = LETRA[c[1]]; if(!groupDone(g)) return "";
+    const r = standings(g)[+c[0] - 1]; return r ? r.key : "";
+  });
+}
 /* Partido de un hueco, con los ganadores de la ronda anterior ya colocados en las eliminatorias */
-function matchOf(id){
+function matchOf(id){ return cached("m:" + id, () => buildMatch(id)); }
+function buildMatch(id){
   const sl = SLOT[id], p = (S.mt.partidos || {})[id] || {};
   const m = { id, sl, a:p.a || "", b:p.b || "", la:"", lb:"", sa:p.sa, sb:p.sb };
+  if(OCTAVOS[id]){
+    if(!m.a){ m.a = seedTeam(OCTAVOS[id][0]); m.la = seedLabel(OCTAVOS[id][0]); }
+    if(!m.b){ m.b = seedTeam(OCTAVOS[id][1]); m.lb = seedLabel(OCTAVOS[id][1]); }
+  }
   if(FEED[id]){
     if(!m.a){ m.a = winnerOf(FEED[id][0]); m.la = koFrom(FEED[id][0]); }
     if(!m.b){ m.b = winnerOf(FEED[id][1]); m.lb = koFrom(FEED[id][1]); }
@@ -894,7 +922,9 @@ function teamLine(m, side){
   return `<div class="tm${m.win && m.win === key ? " w" : ""}"><span>${txt}</span><b>${m.has ? score : ""}</b></div>`;
 }
 /* Clasificación de un grupo: partidos ganados, luego diferencia de tantos, luego tantos a favor */
-function standings(g){
+function cmpRows(x, y){ return (y.pg - x.pg) || ((y.tf - y.tc) - (x.tf - x.tc)) || (y.tf - x.tf) || (x.i - y.i); }
+function standings(g){ return cached("st:" + g, () => buildStandings(g)); }
+function buildStandings(g){
   const rows = parejasDe(g).map((n, i) => ({ key:g + "-" + i, i, n, pj:0, pg:0, pp:0, tf:0, tc:0 }));
   const by = {}; rows.forEach(r => by[r.key] = r);
   SLOTS.forEach(sl => {
@@ -904,7 +934,7 @@ function standings(g){
     A.pj++; B.pj++; A.tf += m.sa; A.tc += m.sb; B.tf += m.sb; B.tc += m.sa;
     if(m.sa > m.sb){ A.pg++; B.pp++; } else { B.pg++; A.pp++; }
   });
-  return rows.sort((x, y) => (y.pg - x.pg) || ((y.tf - y.tc) - (x.tf - x.tc)) || (y.tf - x.tf) || (x.i - y.i));
+  return rows.sort(cmpRows);
 }
 function nextSlotId(){
   const now = Date.now();
@@ -970,7 +1000,7 @@ function renderGrupos(){
 function renderCuadro(){
   const sec = $("sec-cuadro");
   const fin = matchOf("F");
-  let h = `<div class="card"><h2>Cuadro final</h2><p class="sub" style="margin:0">Domingo 10 de enero por la tarde. Pasan 16 parejas a octavos; cada ganador avanza solo al siguiente cruce.</p></div>`;
+  let h = `<div class="card"><h2>Cuadro final</h2><p class="sub" style="margin:0">Domingo 10 de enero por la tarde. Pasan a octavos 16 parejas: las 3 primeras de cada grupo y el mejor 4.º. Cuando termina un grupo, sus clasificados aparecen aquí solos, y cada ganador avanza solo al siguiente cruce.</p></div>`;
   if(fin.win) h += `<div class="banner info" style="font-size:16px">🏆 <b>Campeones: ${esc(teamName(fin.win))}</b></div>`;
   h += `<div class="bracket">` + ["octavos","cuartos","semis","final"].map(f => {
     const s = SESIONES.find(x => x.fase === f);
@@ -988,7 +1018,9 @@ const NORMAS_BORRADOR = [
   "# Formato",
   "- 40 parejas repartidas en 5 grupos de 8.",
   "- En cada grupo juegan todos contra todos: 7 partidos por pareja y 140 partidos en total.",
-  "- Pasan a octavos de final las 16 mejores parejas: [COMPLETAR: por ejemplo, las 3 primeras de cada grupo y el mejor cuarto].",
+  "- Pasan a octavos de final 16 parejas: las 3 primeras de cada grupo y el mejor 4.º de todos los grupos.",
+  "- Cruces de octavos: 1.º G1 – 3.º G3 · 2.º G5 – 3.º G2 · 1.º G4 – 3.º G1 · 2.º G2 – 2.º G3 · 1.º G2 – 3.º G4 · 1.º G5 – mejor 4.º · 1.º G3 – 3.º G5 · 2.º G1 – 2.º G4.",
+  "- Para elegir el mejor 4.º se compara igual que en los grupos: partidos ganados, diferencia de tantos y tantos a favor.",
   "- Octavos, cuartos, semifinales y final, a partido único.",
   "# Partidos",
   "- Fase de grupos: partidos a [COMPLETAR] tantos. Hay un partido cada 15 minutos.",
@@ -1042,7 +1074,7 @@ function openMatchEditor(id){
   if(!S.org) return;
   const sl = SLOT[id], p = Object.assign({}, (S.mt.partidos || {})[id] || {}), isG = sl.fase === "grupos";
   const g0 = isG ? (grupoDe(p.a || p.b) || "") : "";
-  const auto = side => FEED[id] ? "Automático: " + koFrom(FEED[id][side]) : (isG ? "Por asignar" : "Por determinar");
+  const auto = side => FEED[id] ? "Automático: " + koFrom(FEED[id][side]) : OCTAVOS[id] ? "Automático: " + seedLabel(OCTAVOS[id][side]) : (isG ? "Por asignar" : "Por determinar");
   const ses = SESIONES[sl.ses];
   openEditor(`<h3>${esc(isG ? "Partido " + sl.n : koTitle(sl))}</h3>
     <p>${esc(ses.dia)} ${esc(ses.txt)} a las ${sl.hora} · ${esc(FASES[sl.fase])}</p>
@@ -1155,7 +1187,7 @@ if(backend){
   });
   /* Cuadrante: grupos, partidos y normas (lectura pública) */
   backend.onMatches(m => {
-    S.mt = m || {}; S.mtLoaded = true;
+    S.mt = m || {}; S.mtLoaded = true; CACHE = {};
     if(["horarios","grupos","cuadro","normas"].indexOf(S.tab) >= 0) renderTab(S.tab);
   }, e => { $("globalBanner").insertAdjacentHTML("beforeend", `<div class="banner err">No se pueden leer los horarios (${esc(errText(e))}).</div>`); });
   /* Respuestas de este móvil y la del enlace ?editar=…, leídas una a una por su id */
