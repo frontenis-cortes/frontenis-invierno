@@ -881,7 +881,7 @@ function koFrom(id){ const sl = SLOT[id]; return "Ganador " + (sl.fase === "fina
 let CACHE = {};
 function cached(k, fn){ if(!(k in CACHE)) CACHE[k] = fn(); return CACHE[k]; }
 /* Clasificados para octavos: se rellenan solos cuando el grupo (o todos, para el mejor 4.º) ha terminado */
-function seedLabel(c){ return c === "4*" ? "Mejor 4.º" : c[0] + ".º " + grupoNombre(LETRA[c[1]]); }
+function seedLabel(c){ return c === "4*" ? "Mejor 4.º" : c[0] + ".º " + c[1]; }
 function groupDone(g){ return cached("done:" + g, () => { const n = parejasDe(g).length; if(n < 2) return false;
   return SLOTS.filter(s => s.fase === "grupos").map(s => matchOf(s.id)).filter(m => m.has && m.grupo === g).length >= n * (n - 1) / 2; }); }
 function seedTeam(c){
@@ -1000,7 +1000,7 @@ function renderGrupos(){
 function renderCuadro(){
   const sec = $("sec-cuadro");
   const fin = matchOf("F");
-  let h = `<div class="card"><h2>Cuadro final</h2><p class="sub" style="margin:0">Domingo 10 de enero por la tarde. Pasan a octavos 16 parejas: las 3 primeras de cada grupo y el mejor 4.º. Cuando termina un grupo, sus clasificados aparecen aquí solos, y cada ganador avanza solo al siguiente cruce.</p></div>`;
+  let h = `<div class="card"><h2>Cuadro final</h2><p class="sub" style="margin:0">Domingo 10 de enero por la tarde. Pasan a octavos 16 parejas: las 3 primeras de cada grupo y el mejor 4.º (A = Grupo 1, B = Grupo 2, C = Grupo 3, D = Grupo 4, E = Grupo 5). Cuando termina un grupo, sus clasificados aparecen aquí solos, y cada ganador avanza solo al siguiente cruce.</p></div>`;
   if(fin.win) h += `<div class="banner info" style="font-size:16px">🏆 <b>Campeones: ${esc(teamName(fin.win))}</b></div>`;
   h += `<div class="bracket">` + ["octavos","cuartos","semis","final"].map(f => {
     const s = SESIONES.find(x => x.fase === f);
@@ -1019,7 +1019,7 @@ const NORMAS_BORRADOR = [
   "- 40 parejas repartidas en 5 grupos de 8.",
   "- En cada grupo juegan todos contra todos: 7 partidos por pareja y 140 partidos en total.",
   "- Pasan a octavos de final 16 parejas: las 3 primeras de cada grupo y el mejor 4.º de todos los grupos.",
-  "- Cruces de octavos: 1.º G1 – 3.º G3 · 2.º G5 – 3.º G2 · 1.º G4 – 3.º G1 · 2.º G2 – 2.º G3 · 1.º G2 – 3.º G4 · 1.º G5 – mejor 4.º · 1.º G3 – 3.º G5 · 2.º G1 – 2.º G4.",
+  "- Cruces de octavos (A = Grupo 1 … E = Grupo 5): 1.º A – 3.º C · 2.º E – 3.º B · 1.º D – 3.º A · 2.º B – 2.º C · 1.º B – 3.º D · 1.º E – mejor 4.º · 1.º C – 3.º E · 2.º A – 2.º D.",
   "- Para elegir el mejor 4.º se compara igual que en los grupos: partidos ganados, diferencia de tantos y tantos a favor.",
   "- Octavos, cuartos, semifinales y final, a partido único.",
   "# Partidos",
