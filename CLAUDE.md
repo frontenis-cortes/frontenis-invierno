@@ -11,7 +11,7 @@ viernes y el sábado. Lo siguiente es el **cuadrante** (partidos, horarios y res
 | URL pública | <https://frontenis-cortes.github.io/frontenis-invierno/> |
 | Repositorio | `frontenis-cortes/frontenis-invierno`, rama `main`, raíz, GitHub Pages (tarda 1-2 min en publicar) |
 | Firebase | Proyecto `frontenis-cortes`, Realtime Database (europe-west1), ruta **`frontenisInvierno`** |
-| Organización | Entra con Google desde «Acceso organización», al pie de la página. Solo los correos de `ORG_EMAILS` (Álvaro y Jorge) |
+| Organización | «Acceso organización», al pie de la página, pide **una contraseña compartida** (Jorge la da a quien mete resultados). Es la cuenta Email/Password de Firebase `ORG_LOGIN` (alias de Jorge), uid `T05B57RstHQ0I0XlxA6lg6a9UeF3` en las reglas. Se cambia en Ajustes → «Contraseña de la organización». Las cuentas de Google de `ORG_EMAILS` siguen valiendo en las reglas, pero la web ya no ofrece el botón de Google |
 
 ## Ficheros
 
@@ -62,8 +62,10 @@ frontenisInvierno/
 - **Listar** respuestas o leer el listado de parejas sin ser organización devuelve 401. Pruébalo desde fuera tras
   cada cambio de reglas (`curl …/frontenisInvierno/respuestas.json` tiene que dar 401).
 - Solo se aceptan los campos de arriba; cualquier otro da 401. Si añades un campo a `respuestas`, añádelo a las reglas.
-- **Añadir a alguien a la organización** = su correo de Google en `ORG_EMAILS` (index.html) **y** en las reglas:
-  `auth.token.email == 'a@…'` pasa a `(auth.token.email == 'a@…' || auth.token.email == 'b@…')` en las 5 apariciones.
+- **Añadir a alguien a la organización** = darle la contraseña. Para quitar a alguien, cambiar la contraseña.
+- La condición de organización en las reglas (5 apariciones) es `auth.uid == '<uid de ORG_LOGIN>' || (email de Google
+  verificado de ORG_EMAILS)`. Si se borra y se recrea la cuenta de contraseña, cambia el uid: actualizar las reglas.
+- Claude no escribe contraseñas: la cuenta y su contraseña las crea Jorge en Firebase → Authentication.
 
 ## Privacidad: el repositorio es público
 

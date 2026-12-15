@@ -88,7 +88,7 @@ section[hidden]{display:none}
 .field .hint{font-weight:400;color:var(--muted)}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 @media (max-width:560px){.row2{grid-template-columns:1fr}}
-input[type=text],input[type=date],textarea,select{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:11px 12px;background:#fff;font-size:16px;outline:none;transition:border-color .15s}
+input[type=text],input[type=password],input[type=date],textarea,select{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:11px 12px;background:#fff;font-size:16px;outline:none;transition:border-color .15s}
 select{width:auto;padding:9px 10px;appearance:auto}
 input:focus,textarea:focus,select:focus{border-color:var(--g-600)}
 textarea{min-height:76px;resize:vertical}
@@ -336,7 +336,10 @@ const DB_ROOT  = "frontenisInvierno";
 const SITE_URL = "https://frontenis-cortes.github.io/frontenis-invierno/";
 /* Cuentas de Google de la organización. La protección real está en las reglas de Firebase
    (firebase-rules.json): si se añade a alguien aquí, hay que añadirlo también allí. */
-const ORG_EMAILS = ["alvaro.lopezdelcorral@gmail.com", "f10320878@gmail.com"];
+const ORG_EMAILS = ["alvaro.lopezdelcorral@gmail.com", "f10320878@gmail.com", "f10320878+frontenis@gmail.com"];
+/* Acceso de la organización con una sola contraseña compartida: es la cuenta Email/Password de Firebase con este
+   correo (un alias de Jorge, para poder recuperarla). La contraseña NO está en el código: la pone quien entra. */
+const ORG_LOGIN = "f10320878+frontenis@gmail.com";
 const STEP = 30;   // minutos entre opciones de hora
 
 /* Configuración por defecto: vale hasta que la organización guarde la suya en «Ajustes».
@@ -404,12 +407,9 @@ function makeFirebase(){
     saveConfig(c){ return root.child("config").set(c); },
     onMatches(cb, err){ root.child("matches").on("value", s => cb(s.val() || {}), err); },
     setMatch(path, v){ return root.child("matches/" + path).set(v); },
-    onAuth(cb){ auth.onAuthStateChanged(u => cb(u ? { email:(u.email || "").toLowerCase() } : null)); },
-    async login(){
-      const p = new firebase.auth.GoogleAuthProvider(); p.setCustomParameters({ prompt:"select_account" });
-      try{ await auth.signInWithPopup(p); }
-      catch(e){ if(e && /popup/.test(e.code || "")) await auth.signInWithRedirect(p); else throw e; }
-    },
+    onAuth(cb){ auth.onAuthStateChanged(u => cb(u ? { email:(u.email || "").toLowerCase(), pwd:(u.providerData || []).some(p => p && p.providerId === "password") } : null)); },
+    login(pwd){ return auth.signInWithEmailAndPassword(ORG_LOGIN, pwd); },
+    changePassword(pwd){ return auth.currentUser.updatePassword(pwd); },
     logout(){ return auth.signOut(); },
     watchOrg(onR, onP, err){
       const r = root.child("respuestas"), p = root.child("parejas");
@@ -442,8 +442,9 @@ function makeLocal(){
       ks.slice(0, -1).forEach(k => { o = o[k] = o[k] || {}; });
       if(v == null) delete o[ks[ks.length - 1]]; else o[ks[ks.length - 1]] = JSON.parse(JSON.stringify(v));
     }); },
-    onAuth(cb){ authCb = cb; setTimeout(() => cb(ssGet(SS_DEMO_ORG) ? { email:ORG_EMAILS[0] } : null), 0); },
-    async login(){ ssSet(SS_DEMO_ORG, "1"); authCb({ email:ORG_EMAILS[0] }); },
+    onAuth(cb){ authCb = cb; setTimeout(() => cb(ssGet(SS_DEMO_ORG) ? { email:ORG_LOGIN, pwd:true } : null), 0); },
+    async login(pwd){ if(pwd !== "prueba") throw { code:"auth/invalid-credential" }; ssSet(SS_DEMO_ORG, "1"); authCb({ email:ORG_LOGIN, pwd:true }); },
+    async changePassword(){},
     async logout(){ ssSet(SS_DEMO_ORG, null); authCb(null); },
     watchOrg(onR, onP){ orgCbs = [onR, onP]; setTimeout(emit, 0); },
     unwatchOrg(){ orgCbs = null; }
@@ -536,7 +537,7 @@ function renderOrgUi(){
   document.querySelectorAll(".tab.cuad").forEach(b => b.hidden = !cuadVisible());
   $("tabsBar").hidden = !cuadVisible();   // al público, sin cuadrante, le basta el formulario (como antes)
   if(CUAD_TABS.indexOf(S.tab) >= 0 && !cuadVisible()) setTab("formulario");
-  $("orgBtn").textContent = S.org ? `Salir de la organización (${S.user.email})` : "Acceso organización";
+  $("orgBtn").textContent = S.org ? (S.user.pwd ? "Salir de la organización" : `Salir de la organización (${S.user.email})`) : "Acceso organización";
 }
 function renderBanner(){
   let h = "";
@@ -814,6 +815,11 @@ function renderAjustes(){
     <p class="sub">Mientras esté desactivado, solo los ve la organización y el público solo ve el formulario de disponibilidad.</p>
     <label class="switch"><input type="checkbox" id="cCuadro" ${d.cuadroPublico === true ? "checked" : ""}> Enseñárselos a todo el mundo</label>
   </div>
+  ${S.user && S.user.pwd ? `<div class="card"><h2>Contraseña de la organización</h2>
+    <p class="sub">Es la misma para todos los que meten resultados. Si la cambias, los demás tendrán que entrar con la nueva.</p>
+    <div class="row2"><div class="field"><label>Nueva contraseña</label><input type="password" id="pNew" autocomplete="new-password"></div>
+      <div class="field"><label>Repítela</label><input type="password" id="pNew2" autocomplete="new-password"></div></div>
+    <button class="btn ghost" id="pSave">Cambiar contraseña</button></div>` : ""}
   <div class="card"><h2>Días y horario de juego</h2><p class="sub">Las parejas eligen sus horas dentro de este horario, de ${STEP} en ${STEP} minutos. Si la hora final es menor que la inicial, se entiende que acaba de madrugada.</p>
     <div id="cDias">${d.dias.map((dia, i) => `
       <div class="cfg-day" data-i="${i}"><div class="row4">
@@ -835,6 +841,14 @@ function renderAjustes(){
   sec.querySelectorAll("[data-rmday]").forEach(b => b.onclick = () => { sync(); d.dias.splice(+b.dataset.rmday, 1); renderAjustes(); });
   $("cAddDay").onclick = () => { sync(); d.dias.push({ id: uid("d"), nombre:"", fecha:"", desde:"10:00", hasta:"22:00" }); renderAjustes(); };
   $("cReset").onclick = () => { draft = null; renderAjustes(); };
+  const ps = $("pSave");
+  if(ps) ps.onclick = async () => {
+    const a = $("pNew").value, b = $("pNew2").value;
+    if(a.length < 8){ toast("Usa al menos 8 caracteres.", true); return; }
+    if(a !== b){ toast("Las dos contraseñas no coinciden.", true); return; }
+    try{ await withTimeout(backend.changePassword(a), 15000); $("pNew").value = $("pNew2").value = ""; toast("Contraseña cambiada"); }
+    catch(e){ toast(authErr(e), true); }
+  };
   $("cSave").onclick = async () => {
     sync();
     const hhmm = /^([01]\d|2[0-3]):(00|30)$/;
@@ -1154,9 +1168,31 @@ function openNormasEditor(){
 }
 
 /* ======================= Acceso organización (Google) ======================= */
+function authErr(e){
+  const c = (e && e.code) || "";
+  if(/wrong-password|invalid-credential|invalid-login|user-not-found/.test(c)) return "Contraseña incorrecta.";
+  if(/too-many-requests/.test(c)) return "Demasiados intentos. Espera unos minutos y vuelve a probar.";
+  if(/weak-password/.test(c)) return "La contraseña tiene que tener al menos 6 caracteres.";
+  if(/requires-recent-login/.test(c)) return "Por seguridad, sal de la organización, vuelve a entrar y repite el cambio.";
+  if(/network/.test(c)) return "Sin conexión. Revisa internet y vuelve a probar.";
+  return (e && e.message) || String(e);
+}
 $("orgBtn").onclick = async () => {
-  try{ if(S.user) await backend.logout(); else await backend.login(); }
-  catch(e){ toast("No se ha podido iniciar sesión: " + ((e && e.message) || e), true); }
+  if(S.user){ try{ await backend.logout(); }catch(e){} return; }
+  openEditor(`<h3>Acceso organización</h3><p>Pon la contraseña de la organización.</p>
+    <div class="field"><input type="password" id="oPwd" autocomplete="current-password" placeholder="Contraseña"></div>
+    <div class="actions"><button class="btn ghost" id="eCancel">Cancelar</button><button class="btn primary" id="oGo">Entrar</button></div>`, () => {
+    const inp = $("oPwd"), go = $("oGo");
+    const enter = async () => {
+      if(!inp.value){ inp.focus(); return; }
+      go.disabled = true; go.textContent = "Entrando…";
+      try{ await withTimeout(backend.login(inp.value), 15000); closeEditor(); }
+      catch(e){ go.disabled = false; go.textContent = "Entrar"; inp.select(); toast(authErr(e), true); }
+    };
+    $("eCancel").onclick = closeEditor; go.onclick = enter;
+    inp.addEventListener("keydown", e => { if(e.key === "Enter") enter(); });
+    setTimeout(() => inp.focus(), 50);
+  });
 };
 document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => $(b.dataset.close).classList.remove("show"));
 document.querySelectorAll(".overlay").forEach(o => o.addEventListener("click", e => { if(e.target === o) o.classList.remove("show"); }));
