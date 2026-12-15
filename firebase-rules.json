@@ -4,18 +4,18 @@
     "frontenisInvierno": {
       "config": {
         ".read": true,
-        ".write": "auth != null && (auth.uid == 'T05B57RstHQ0I0XlxA6lg6a9UeF3' || (auth.token.email_verified == true && (auth.token.email == 'alvaro.lopezdelcorral@gmail.com' || auth.token.email == 'f10320878@gmail.com')))"
+        ".write": "auth != null && (auth.uid == 'T05B57RstHQ0I0XlxA6lg6a9UeF3' || (auth.token.email_verified == true && auth.token.email == 'f10320878@gmail.com'))"
       },
       "matches": {
         ".read": true,
-        ".write": "auth != null && (auth.uid == 'T05B57RstHQ0I0XlxA6lg6a9UeF3' || (auth.token.email_verified == true && (auth.token.email == 'alvaro.lopezdelcorral@gmail.com' || auth.token.email == 'f10320878@gmail.com')))"
+        ".write": "auth != null && (auth.uid == 'T05B57RstHQ0I0XlxA6lg6a9UeF3' || (auth.token.email_verified == true && auth.token.email == 'f10320878@gmail.com'))"
       },
       "parejas": {
-        ".read": "auth != null && (auth.uid == 'T05B57RstHQ0I0XlxA6lg6a9UeF3' || (auth.token.email_verified == true && (auth.token.email == 'alvaro.lopezdelcorral@gmail.com' || auth.token.email == 'f10320878@gmail.com')))",
-        ".write": "auth != null && (auth.uid == 'T05B57RstHQ0I0XlxA6lg6a9UeF3' || (auth.token.email_verified == true && (auth.token.email == 'alvaro.lopezdelcorral@gmail.com' || auth.token.email == 'f10320878@gmail.com')))"
+        ".read": "auth != null && (auth.uid == 'T05B57RstHQ0I0XlxA6lg6a9UeF3' || (auth.token.email_verified == true && auth.token.email == 'f10320878@gmail.com'))",
+        ".write": "auth != null && (auth.uid == 'T05B57RstHQ0I0XlxA6lg6a9UeF3' || (auth.token.email_verified == true && auth.token.email == 'f10320878@gmail.com'))"
       },
       "respuestas": {
-        ".read": "auth != null && (auth.uid == 'T05B57RstHQ0I0XlxA6lg6a9UeF3' || (auth.token.email_verified == true && (auth.token.email == 'alvaro.lopezdelcorral@gmail.com' || auth.token.email == 'f10320878@gmail.com')))",
+        ".read": "auth != null && (auth.uid == 'T05B57RstHQ0I0XlxA6lg6a9UeF3' || (auth.token.email_verified == true && auth.token.email == 'f10320878@gmail.com'))",
         "$id": {
           ".read": true,
           ".write": true,

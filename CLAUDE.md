@@ -11,7 +11,7 @@ viernes y el sábado. Lo siguiente es el **cuadrante** (partidos, horarios y res
 | URL pública | <https://frontenis-cortes.github.io/frontenis-invierno/> |
 | Repositorio | `frontenis-cortes/frontenis-invierno`, rama `main`, raíz, GitHub Pages (tarda 1-2 min en publicar) |
 | Firebase | Proyecto `frontenis-cortes`, Realtime Database (europe-west1), ruta **`frontenisInvierno`** |
-| Organización | «Acceso organización», al pie de la página, pide **una contraseña compartida** (Jorge la da a quien mete resultados). Es la cuenta Email/Password de Firebase `ORG_LOGIN` (alias de Jorge), uid `T05B57RstHQ0I0XlxA6lg6a9UeF3` en las reglas. Se cambia en Ajustes → «Contraseña de la organización». Las cuentas de Google de `ORG_EMAILS` siguen valiendo en las reglas, pero la web ya no ofrece el botón de Google |
+| Organización | «Acceso organización», al pie de la página, pide **una contraseña compartida** (Jorge la da a quien mete resultados). Es la cuenta Email/Password de Firebase `ORG_LOGIN` (alias de Jorge), uid `T05B57RstHQ0I0XlxA6lg6a9UeF3` en las reglas. Se cambia en Ajustes → «Contraseña de la organización». De reserva, la cuenta de Google de Jorge (`ORG_EMAILS`) sigue valiendo en las reglas, pero la web ya no ofrece el botón de Google. El 15/12/2026 Jorge pidió quitar el correo de Álvaro de la organización (Álvaro sigue siendo dueño del proyecto de Firebase y de la cuenta de GitHub) |
 
 ## Ficheros
 
