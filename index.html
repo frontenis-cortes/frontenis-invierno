@@ -186,6 +186,64 @@ footer .lnk{background:none;border:0;color:var(--muted);text-decoration:underlin
 .status-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#9aa6a0}
 .status-dot.on{background:#38d98a}
 .status-dot.off{background:#ff7b8a}
+
+/* ---------- Cuadrante: horarios, grupos, cuadro, normas ---------- */
+.tab[hidden]{display:none}
+.tab.org{color:#8a6a00}
+.tab.org[aria-selected="true"]{color:#fff}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.filters input{flex:1 1 220px;width:auto}
+.filters select{font-size:16px}
+.sess{background:#fff;border-radius:var(--r);box-shadow:var(--shadow);margin-bottom:14px;overflow:hidden}
+.sess-h{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap;padding:11px 14px;background:var(--g-800);color:#fff}
+.sess-h b{font-size:16px}
+.sess-h span{font-size:13px;opacity:.85}
+.sess-h.ko{background:var(--yellow);color:var(--yellow-ink)}
+.slot{display:grid;grid-template-columns:52px 1fr auto;gap:10px;align-items:center;padding:9px 14px;border-top:1px solid #eef0ec;font-size:14.5px}
+.slot:first-of-type{border-top:0}
+.slot .h{font-weight:800;font-variant-numeric:tabular-nums}
+.slot .m small{display:block;color:var(--muted);font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-bottom:2px}
+.slot.next{background:var(--star-bg)}
+.slot.next .h::after{content:"Próximo";display:block;font-size:10px;color:#8a6a00;letter-spacing:.06em;text-transform:uppercase}
+.tm{display:flex;justify-content:space-between;gap:10px;line-height:1.3}
+.tm b{font-variant-numeric:tabular-nums;min-width:22px;text-align:right}
+.tm.w{font-weight:800}
+.tm.w b{color:var(--green)}
+.tbd{color:#98a49d;font-style:italic}
+.edit{border:1.5px solid var(--line);background:#fff;border-radius:9px;padding:6px 10px;font-size:13px;font-weight:700;color:var(--g-700)}
+.empty-note{padding:12px 14px;color:var(--muted);font-size:14px}
+.gtables{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px}
+@media (max-width:380px){.gtables{grid-template-columns:1fr}}
+.gcard{background:#fff;border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden}
+.gcard-h{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 14px;background:var(--yellow);color:var(--yellow-ink);font-weight:900;text-transform:uppercase;letter-spacing:.04em}
+.gcard-b{padding:6px 10px 10px}
+table.cl{width:100%;border-collapse:collapse;font-size:13.5px}
+table.cl th{font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);text-align:center;padding:6px 3px;border-bottom:1px solid var(--line);font-weight:800}
+table.cl th.n{text-align:left}
+table.cl td{padding:7px 3px;border-bottom:1px solid #eef0ec;text-align:center;font-variant-numeric:tabular-nums}
+table.cl tr:last-child td{border-bottom:0}
+table.cl td.n{text-align:left;line-height:1.25}
+table.cl td.pos{font-weight:800;color:var(--muted);width:20px}
+table.cl td.pg{font-weight:800}
+.gcard .lnk2{background:none;border:0;color:var(--g-700);font-weight:700;font-size:13px;padding:6px 4px;text-decoration:underline}
+.bracket{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;align-items:start}
+.round h3{margin:0 0 8px;font-size:15px;text-transform:uppercase;letter-spacing:.05em;color:var(--g-800)}
+.round h3 span{font-weight:500;color:var(--muted);text-transform:none;letter-spacing:0;font-size:13px;margin-left:6px}
+.bm{background:#fff;border-radius:11px;box-shadow:var(--shadow);padding:9px 11px;margin-bottom:9px;font-size:14px}
+.bm .top{display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--muted);font-size:12px;font-weight:700;margin-bottom:4px}
+.bm .tm{padding:2px 0}
+.bm.final{border:2px solid var(--yellow)}
+.normas{line-height:1.55;font-size:15px}
+.normas h3{margin:18px 0 6px;font-size:16px;color:var(--g-800)}
+.normas h3:first-child{margin-top:0}
+.normas ul{margin:0 0 8px;padding-left:20px}
+.normas li{margin:3px 0}
+.normas p{margin:0 0 8px}
+.modal.wide{max-width:520px;max-height:calc(100vh - 32px);overflow:auto}
+.mgrid{display:grid;grid-template-columns:1fr 84px;gap:8px;align-items:end}
+.mgrid select{width:100%}
+.mgrid input{text-align:center}
+.modal .field label{font-size:13px}
 </style>
 </head>
 <body>
@@ -206,19 +264,27 @@ footer .lnk{background:none;border:0;color:var(--muted);text-decoration:underlin
   </div>
 </header>
 
-<div class="tabs-bar" id="tabsBar" hidden>
+<div class="tabs-bar" id="tabsBar">
   <div class="wrap wide">
     <nav class="tabs" id="tabs" role="tablist">
-      <button class="tab" role="tab" data-tab="formulario">Formulario</button>
-      <button class="tab" role="tab" data-tab="respuestas">Respuestas <span class="count" id="countTab">0</span></button>
-      <button class="tab" role="tab" data-tab="ajustes">Ajustes</button>
+      <button class="tab" role="tab" data-tab="horarios">Horarios</button>
+      <button class="tab" role="tab" data-tab="grupos">Grupos</button>
+      <button class="tab" role="tab" data-tab="cuadro">Cuadro final</button>
+      <button class="tab" role="tab" data-tab="normas">Normas</button>
+      <button class="tab" role="tab" data-tab="formulario">Disponibilidad</button>
+      <button class="tab org" role="tab" data-tab="respuestas" hidden>Respuestas <span class="count" id="countTab">0</span></button>
+      <button class="tab org" role="tab" data-tab="ajustes" hidden>Ajustes</button>
     </nav>
   </div>
 </div>
 
 <main class="wrap" id="main">
   <div id="globalBanner"></div>
-  <section id="sec-formulario"></section>
+  <section id="sec-horarios" hidden></section>
+  <section id="sec-grupos" hidden></section>
+  <section id="sec-cuadro" hidden></section>
+  <section id="sec-normas" hidden></section>
+  <section id="sec-formulario" hidden></section>
   <section id="sec-respuestas" hidden></section>
   <section id="sec-ajustes" hidden></section>
 </main>
@@ -237,6 +303,10 @@ footer .lnk{background:none;border:0;color:var(--muted);text-decoration:underlin
       <button class="btn danger" id="confirmOk">Sí</button>
     </div>
   </div>
+</div>
+
+<div class="overlay" id="editOverlay">
+  <div class="modal wide" id="editModal"></div>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -331,6 +401,8 @@ function makeFirebase(){
     async saveRespuesta(id, data){ if(id){ await root.child("respuestas/" + id).set(data); return id; } const r = root.child("respuestas").push(); await r.set(data); return r.key; },
     deleteRespuesta(id){ return root.child("respuestas/" + id).remove(); },
     saveConfig(c){ return root.child("config").set(c); },
+    onMatches(cb, err){ root.child("matches").on("value", s => cb(s.val() || {}), err); },
+    setMatch(path, v){ return root.child("matches/" + path).set(v); },
     onAuth(cb){ auth.onAuthStateChanged(u => cb(u ? { email:(u.email || "").toLowerCase() } : null)); },
     async login(){
       const p = new firebase.auth.GoogleAuthProvider(); p.setCustomParameters({ prompt:"select_account" });
@@ -349,8 +421,10 @@ function makeFirebase(){
 function makeLocal(){
   const read = () => lsGet(LS_DEMO, { config:null, respuestas:{}, parejas:{
     p01:{num:1,j1:"Ana Prueba",j2:"Bea Ejemplo"}, p02:{num:2,j1:"Carlos Demo",j2:"Dani Ficticio",cabeza:1}, p03:{num:3,j1:"Eva Muestra",j2:"Fer Inventado"} } });
-  let cfgCb = null, orgCbs = null, authCb = null;
-  const emit = () => { const d = read(); if(cfgCb) cfgCb(d.config); if(orgCbs){ orgCbs[0](d.respuestas || {}); orgCbs[1](d.parejas || {}); } };
+  let cfgCb = null, orgCbs = null, authCb = null, mtCb = null;
+  /* Grupos inventados para probar (nunca nombres reales en el código) */
+  const demoMatches = () => { const g = {}; for(let i = 1; i <= 5; i++){ const p = []; for(let j = 1; j <= 8; j++) p.push(`Prueba ${i}${"ABCDEFGH"[j-1]} – Ejemplo ${i}${"ABCDEFGH"[j-1]}`); g["g" + i] = { parejas:p }; } return { grupos:g }; };
+  const emit = () => { const d = read(); if(cfgCb) cfgCb(d.config); if(mtCb) mtCb(d.matches || demoMatches()); if(orgCbs){ orgCbs[0](d.respuestas || {}); orgCbs[1](d.parejas || {}); } };
   const write = fn => { const d = read(); fn(d); lsSet(LS_DEMO, d); setTimeout(emit, 0); };
   window.addEventListener("storage", e => { if(e.key === LS_DEMO) emit(); });
   return {
@@ -360,6 +434,13 @@ function makeLocal(){
     async saveRespuesta(id, data){ const k = id || uid("-demo"); write(d => { d.respuestas = d.respuestas || {}; d.respuestas[k] = data; }); return k; },
     async deleteRespuesta(id){ write(d => { if(d.respuestas) delete d.respuestas[id]; }); },
     async saveConfig(c){ write(d => { d.config = c; }); },
+    onMatches(cb){ mtCb = cb; setTimeout(() => cb(read().matches || demoMatches()), 0); },
+    async setMatch(path, v){ write(d => {
+      d.matches = d.matches || demoMatches();
+      const ks = path.split("/"); let o = d.matches;
+      ks.slice(0, -1).forEach(k => { o = o[k] = o[k] || {}; });
+      if(v == null) delete o[ks[ks.length - 1]]; else o[ks[ks.length - 1]] = JSON.parse(JSON.stringify(v));
+    }); },
     onAuth(cb){ authCb = cb; setTimeout(() => cb(ssGet(SS_DEMO_ORG) ? { email:ORG_EMAILS[0] } : null), 0); },
     async login(){ ssSet(SS_DEMO_ORG, "1"); authCb({ email:ORG_EMAILS[0] }); },
     async logout(){ ssSet(SS_DEMO_ORG, null); authCb(null); },
@@ -383,7 +464,9 @@ const S = {
   user:null, org:false, orgError:null,
   respuestas:{}, parejas:{}, orgLoaded:false,
   mine:{},                 // respuestas de este móvil: id → datos (leídas una a una por su id)
-  tab:"formulario", editId:null, form:blankForm(), done:null
+  tab:"formulario", editId:null, form:blankForm(), done:null,
+  mt:{}, mtLoaded:false,   // frontenisInvierno/matches: grupos, partidos, normas (lectura pública)
+  hf:{ g:"", q:"" }        // filtros de la pestaña Horarios
 };
 function blankForm(){ return { j1:"", j2:"", dias:{}, notas:"" }; }
 function mineIds(){ return lsGet(LS_MINE, []); }
@@ -418,19 +501,29 @@ function renderHero(){
   ].map(([k,v,s]) => `<div class="fact"><small>${esc(k)}</small><b>${esc(v || "—")}</b>${s ? `<span>${esc(s)}</span>` : ""}</div>`).join("");
   $("countTab").textContent = Object.keys(S.respuestas).length;
 }
-const TABS = ["formulario","respuestas","ajustes"];
+const TABS = ["horarios","grupos","cuadro","normas","formulario","respuestas","ajustes"];
+const ORG_TABS = ["respuestas","ajustes"];
+/* Mientras se pueda rellenar la disponibilidad se abre el formulario; después, los horarios. ?ver=horarios abre esa pestaña. */
+function defaultTab(){ const v = params.get("ver"); if(v && TABS.indexOf(v) >= 0 && ORG_TABS.indexOf(v) < 0) return v; return isOpen() ? "formulario" : "horarios"; }
 function setTab(t){
-  if(t !== "formulario" && !S.org) t = "formulario";
+  if(TABS.indexOf(t) < 0 || (ORG_TABS.indexOf(t) >= 0 && !S.org)) t = "horarios";
   S.tab = t;
   document.querySelectorAll(".tab").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === t ? "true" : "false"));
   TABS.forEach(k => $("sec-" + k).hidden = k !== t);
-  $("main").classList.toggle("wide", t === "respuestas");
+  $("main").classList.toggle("wide", ["respuestas","horarios","grupos","cuadro"].indexOf(t) >= 0);
+  renderTab(t);
+}
+function renderTab(t){
   if(t === "formulario") renderMain();
   if(t === "respuestas") renderRespuestas();
   if(t === "ajustes") renderAjustes();
+  if(t === "horarios") renderHorarios();
+  if(t === "grupos") renderGrupos();
+  if(t === "cuadro") renderCuadro();
+  if(t === "normas") renderNormas();
 }
 function renderOrgUi(){
-  $("tabsBar").hidden = !S.org;
+  document.querySelectorAll(".tab.org").forEach(b => b.hidden = !S.org);
   $("orgBtn").textContent = S.org ? `Salir de la organización (${S.user.email})` : "Acceso organización";
 }
 function renderBanner(){
@@ -736,6 +829,281 @@ function renderAjustes(){
   };
 }
 
+/* ======================= Cuadrante: horario fijo de juego ======================= */
+/* Un solo frontón. Las sesiones generan los huecos: 140 de fase de grupos (15 min) y las eliminatorias.
+   Cada hueco tiene un id fijo (S001…S140, O1…O8, C1…C4, SF1, SF2, F) y su partido se guarda en
+   matches/partidos/<id> = { a, b, sa, sb }. a y b son claves de pareja "g3-0" (grupo 3, primera pareja).
+   Los nombres de las parejas viven solo en Firebase: matches/grupos/g1…g5 = { parejas:[8 nombres] }. */
+const SESIONES = [
+  { dia:"Viernes", txt:"8 de enero",  fecha:[2027,1,8],  desde:"10:30", ultimo:"12:15", paso:15, fase:"grupos" },
+  { dia:"Viernes", txt:"8 de enero",  fecha:[2027,1,8],  desde:"15:00", ultimo:"02:00", paso:15, fase:"grupos" },
+  { dia:"Sábado",  txt:"9 de enero",  fecha:[2027,1,9],  desde:"08:00", ultimo:"13:45", paso:15, fase:"grupos" },
+  { dia:"Sábado",  txt:"9 de enero",  fecha:[2027,1,9],  desde:"15:45", ultimo:"02:15", paso:15, fase:"grupos" },
+  { dia:"Domingo", txt:"10 de enero", fecha:[2027,1,10], desde:"08:00", ultimo:"12:45", paso:15, fase:"grupos" },
+  { dia:"Domingo", txt:"10 de enero", fecha:[2027,1,10], desde:"15:00", ultimo:"17:20", paso:20, fase:"octavos" },
+  { dia:"Domingo", txt:"10 de enero", fecha:[2027,1,10], desde:"17:40", ultimo:"18:55", paso:25, fase:"cuartos" },
+  { dia:"Domingo", txt:"10 de enero", fecha:[2027,1,10], desde:"19:20", ultimo:"19:55", paso:35, fase:"semis" },
+  { dia:"Domingo", txt:"10 de enero", fecha:[2027,1,10], desde:"20:30", ultimo:"20:30", paso:40, fase:"final" }
+];
+const FASES = { grupos:"Fase de grupos", octavos:"Octavos de final", cuartos:"Cuartos de final", semis:"Semifinales", final:"Gran final" };
+const KO = { octavos:["O","Octavo"], cuartos:["C","Cuarto"], semis:["SF","Semifinal"], final:["F","Final"] };
+const FEED = { C1:["O1","O2"], C2:["O3","O4"], C3:["O5","O6"], C4:["O7","O8"], SF1:["C1","C2"], SF2:["C3","C4"], F:["SF1","SF2"] };
+const GRUPOS = ["g1","g2","g3","g4","g5"];
+const grupoNombre = g => "Grupo " + String(g).slice(1);
+const SLOTS = (function(){
+  const out = [], cnt = {};
+  SESIONES.forEach((s, si) => {
+    const a = toMin(s.desde); let b = toMin(s.ultimo); if(b < a) b += 1440;
+    s.fin = fromMin(b + s.paso);
+    for(let t = a; t <= b; t += s.paso){
+      const n = cnt[s.fase] = (cnt[s.fase] || 0) + 1;
+      const id = s.fase === "grupos" ? "S" + String(n).padStart(3, "0") : KO[s.fase][0] + (s.fase === "final" ? "" : n);
+      const ts = new Date(s.fecha[0], s.fecha[1] - 1, s.fecha[2], 0, t).getTime();
+      out.push({ id, n, ses:si, fase:s.fase, hora:fromMin(t), ts, fin:ts + s.paso * 60000 });
+    }
+  });
+  return out;
+})();
+const SLOT = {}; SLOTS.forEach(s => SLOT[s.id] = s);
+
+const isNum = v => typeof v === "number" && isFinite(v);
+function grupoDe(key){ return key ? String(key).split("-")[0] : ""; }
+function parejasDe(g){ const x = ((S.mt.grupos || {})[g] || {}).parejas; return Array.isArray(x) ? x : (x ? Object.keys(x).sort((a,b) => a - b).map(k => x[k]) : []); }
+function teamName(key){ if(!key) return ""; const p = String(key).split("-"); return parejasDe(p[0])[+p[1]] || ""; }
+function koTitle(sl){ return sl.fase === "final" ? "Gran final" : KO[sl.fase][1] + " " + sl.n; }
+function koFrom(id){ const sl = SLOT[id]; return "Ganador " + (sl.fase === "final" ? "final" : KO[sl.fase][1].toLowerCase() + " " + sl.n); }
+/* Partido de un hueco, con los ganadores de la ronda anterior ya colocados en las eliminatorias */
+function matchOf(id){
+  const sl = SLOT[id], p = (S.mt.partidos || {})[id] || {};
+  const m = { id, sl, a:p.a || "", b:p.b || "", la:"", lb:"", sa:p.sa, sb:p.sb };
+  if(FEED[id]){
+    if(!m.a){ m.a = winnerOf(FEED[id][0]); m.la = koFrom(FEED[id][0]); }
+    if(!m.b){ m.b = winnerOf(FEED[id][1]); m.lb = koFrom(FEED[id][1]); }
+  }
+  m.has = isNum(m.sa) && isNum(m.sb);
+  m.win = m.has && m.a && m.b ? (m.sa > m.sb ? m.a : m.b) : "";
+  m.grupo = sl.fase === "grupos" ? grupoDe(m.a || m.b) : "";
+  return m;
+}
+function winnerOf(id){ return matchOf(id).win; }
+function matchLabel(m){ return m.sl.fase === "grupos" ? (m.grupo ? grupoNombre(m.grupo) : "Fase de grupos") + " · Partido " + m.sl.n : koTitle(m.sl); }
+function teamLine(m, side){
+  const key = m[side], score = side === "a" ? m.sa : m.sb, lab = side === "a" ? m.la : m.lb;
+  const name = key ? teamName(key) : "";
+  const txt = name ? esc(name) : `<span class="tbd">${esc(lab || (m.sl.fase === "octavos" ? "Por determinar" : "Por asignar"))}</span>`;
+  return `<div class="tm${m.win && m.win === key ? " w" : ""}"><span>${txt}</span><b>${m.has ? score : ""}</b></div>`;
+}
+/* Clasificación de un grupo: partidos ganados, luego diferencia de tantos, luego tantos a favor */
+function standings(g){
+  const rows = parejasDe(g).map((n, i) => ({ key:g + "-" + i, i, n, pj:0, pg:0, pp:0, tf:0, tc:0 }));
+  const by = {}; rows.forEach(r => by[r.key] = r);
+  SLOTS.forEach(sl => {
+    if(sl.fase !== "grupos") return;
+    const m = matchOf(sl.id), A = by[m.a], B = by[m.b];
+    if(!m.has || !A || !B) return;
+    A.pj++; B.pj++; A.tf += m.sa; A.tc += m.sb; B.tf += m.sb; B.tc += m.sa;
+    if(m.sa > m.sb){ A.pg++; B.pp++; } else { B.pg++; A.pp++; }
+  });
+  return rows.sort((x, y) => (y.pg - x.pg) || ((y.tf - y.tc) - (x.tf - x.tc)) || (y.tf - x.tf) || (x.i - y.i));
+}
+function nextSlotId(){
+  const now = Date.now();
+  if(now < SLOTS[0].ts - 86400000 || now > SLOTS[SLOTS.length - 1].fin + 3600000) return "";
+  const s = SLOTS.find(x => x.fin > now && !matchOf(x.id).has);
+  return s ? s.id : "";
+}
+const editBtn = (attr, id) => S.org ? `<button class="edit" ${attr}="${esc(id)}">Editar</button>` : "";
+
+/* ---------- Horarios ---------- */
+function renderHorarios(){
+  const sec = $("sec-horarios");
+  if(!$("hList")){
+    sec.innerHTML = `<div class="card"><h2>Horarios</h2>
+      <p class="sub" style="margin-bottom:10px">Todos los partidos se juegan en el Frontón Retegui. Fase de grupos: un partido cada 15 minutos. Estad preparados antes de vuestra hora.</p>
+      <div class="filters"><input type="text" id="hQ" placeholder="Busca tu nombre o el de tu pareja" value="${esc(S.hf.q)}">
+        <select id="hG"><option value="">Todos los partidos</option>${GRUPOS.map(g => `<option value="${g}">${grupoNombre(g)}</option>`).join("")}<option value="ko">Eliminatorias</option></select></div>
+      <div id="hInfo" class="sub" style="margin:0"></div></div><div id="hList"></div>`;
+    $("hG").value = S.hf.g;
+    $("hQ").addEventListener("input", () => { S.hf.q = $("hQ").value; renderHorarios(); });
+    $("hG").addEventListener("change", () => { S.hf.g = $("hG").value; renderHorarios(); });
+    $("hList").addEventListener("click", e => { const b = e.target.closest("[data-em]"); if(b) openMatchEditor(b.dataset.em); });
+  }
+  const q = norm(S.hf.q), g = S.hf.g, next = nextSlotId();
+  const asignados = SLOTS.filter(s => s.fase === "grupos" && (matchOf(s.id).a || matchOf(s.id).b)).length;
+  $("hInfo").innerHTML = asignados ? "" : `<div class="banner info" style="margin:0">Los horarios están fijados; <b>los emparejamientos se publicarán cuando tengamos la disponibilidad de todas las parejas.</b></div>`;
+  const keep = m => {
+    if(g === "ko" && m.sl.fase === "grupos") return false;
+    if(g && g !== "ko" && m.grupo !== g) return false;
+    if(q && norm(teamName(m.a) + " " + teamName(m.b)).indexOf(q) < 0) return false;
+    return true;
+  };
+  let h = "", total = 0;
+  SESIONES.forEach((s, si) => {
+    const ms = SLOTS.filter(x => x.ses === si).map(x => matchOf(x.id)).filter(keep);
+    if(!ms.length) return;
+    total += ms.length;
+    h += `<div class="sess"><div class="sess-h${s.fase === "grupos" ? "" : " ko"}"><b>${esc(s.dia)} ${esc(s.txt)} · ${esc(FASES[s.fase])}</b><span>${s.fase === "final" ? "a las " + s.desde : "de " + s.desde + " a " + s.fin}</span></div>` +
+      ms.map(m => `<div class="slot${m.id === next ? " next" : ""}"><div class="h">${m.sl.hora}</div>
+        <div class="m"><small>${esc(matchLabel(m))}</small>${teamLine(m, "a")}${teamLine(m, "b")}</div>${editBtn("data-em", m.id)}</div>`).join("") + `</div>`;
+  });
+  $("hList").innerHTML = total ? h : `<div class="card empty-note">${q ? "No hay partidos con ese nombre." : "No hay partidos con ese filtro."}</div>`;
+}
+
+/* ---------- Grupos y clasificación ---------- */
+function renderGrupos(){
+  const sec = $("sec-grupos");
+  let h = `<div class="card"><h2>Grupos y clasificación</h2><p class="sub" style="margin:0">5 grupos de 8 parejas, todos contra todos. Ordena: partidos ganados (G), después diferencia de tantos (+/−) y después tantos a favor (TF). PJ: jugados · P: perdidos.</p></div><div class="gtables">`;
+  GRUPOS.forEach(g => {
+    const rows = standings(g);
+    h += `<div class="gcard"><div class="gcard-h"><span>${grupoNombre(g)}</span>${editBtn("data-eg", g)}</div><div class="gcard-b">` +
+      (rows.length ? `<table class="cl"><thead><tr><th></th><th class="n">Pareja</th><th>PJ</th><th>G</th><th>P</th><th>+/−</th><th>TF</th></tr></thead><tbody>` +
+        rows.map((r, i) => `<tr><td class="pos">${i + 1}</td><td class="n">${esc(r.n)}</td><td>${r.pj}</td><td class="pg">${r.pg}</td><td>${r.pp}</td><td>${r.tf - r.tc > 0 ? "+" : ""}${r.tf - r.tc}</td><td>${r.tf}</td></tr>`).join("") + `</tbody></table>`
+        : `<div class="empty-note">Sin parejas todavía.</div>`) +
+      `<button class="lnk2" data-vg="${g}">Ver partidos del ${grupoNombre(g).toLowerCase()}</button></div></div>`;
+  });
+  sec.innerHTML = h + `</div>`;
+  sec.querySelectorAll("[data-vg]").forEach(b => b.onclick = () => { S.hf = { g:b.dataset.vg, q:"" }; $("sec-horarios").innerHTML = ""; setTab("horarios"); window.scrollTo({ top:0 }); });
+  sec.querySelectorAll("[data-eg]").forEach(b => b.onclick = () => openGroupEditor(b.dataset.eg));
+}
+
+/* ---------- Cuadro final ---------- */
+function renderCuadro(){
+  const sec = $("sec-cuadro");
+  const fin = matchOf("F");
+  let h = `<div class="card"><h2>Cuadro final</h2><p class="sub" style="margin:0">Domingo 10 de enero por la tarde. Pasan 16 parejas a octavos; cada ganador avanza solo al siguiente cruce.</p></div>`;
+  if(fin.win) h += `<div class="banner info" style="font-size:16px">🏆 <b>Campeones: ${esc(teamName(fin.win))}</b></div>`;
+  h += `<div class="bracket">` + ["octavos","cuartos","semis","final"].map(f => {
+    const s = SESIONES.find(x => x.fase === f);
+    return `<div class="round"><h3>${esc(FASES[f])}<span>${s.desde}${f === "final" ? "" : "–" + s.fin}</span></h3>` +
+      SLOTS.filter(x => x.fase === f).map(x => { const m = matchOf(x.id);
+        return `<div class="bm${f === "final" ? " final" : ""}"><div class="top"><span>${esc(koTitle(x))} · ${x.hora}</span>${editBtn("data-em", x.id)}</div>${teamLine(m, "a")}${teamLine(m, "b")}</div>`; }).join("") + `</div>`;
+  }).join("") + `</div>`;
+  sec.innerHTML = h;
+  sec.querySelectorAll("[data-em]").forEach(b => b.onclick = () => openMatchEditor(b.dataset.em));
+}
+
+/* ---------- Normas ---------- */
+/* Borrador inicial: la organización lo revisa y lo publica desde la pestaña Normas. */
+const NORMAS_BORRADOR = [
+  "# Formato",
+  "- 40 parejas repartidas en 5 grupos de 8.",
+  "- En cada grupo juegan todos contra todos: 7 partidos por pareja y 140 partidos en total.",
+  "- Pasan a octavos de final las 16 mejores parejas: [COMPLETAR: por ejemplo, las 3 primeras de cada grupo y el mejor cuarto].",
+  "- Octavos, cuartos, semifinales y final, a partido único.",
+  "# Partidos",
+  "- Fase de grupos: partidos a [COMPLETAR] tantos. Hay un partido cada 15 minutos.",
+  "- Eliminatorias: partidos a [COMPLETAR] tantos.",
+  "# Clasificación de cada grupo",
+  "- Cuentan los partidos ganados. Si hay empate, la diferencia de tantos y, si sigue, los tantos a favor. [REVISAR]",
+  "# Horarios y puntualidad",
+  "- Los horarios están en la pestaña Horarios. Estad en el frontón con tiempo antes de vuestra hora.",
+  "- [COMPLETAR: qué pasa si una pareja no se presenta a su hora].",
+  "- Los cambios de horario solo los hace la organización.",
+  "# Resultados",
+  "- Al terminar cada partido, comunicad el resultado a la organización, que lo sube a la web al momento.",
+  "# Comidas",
+  "- La inscripción incluye 2 comidas. [COMPLETAR: días y horas]."
+].join("\n");
+function normasHtml(t){
+  let h = "", ul = false;
+  const inl = s => esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
+  String(t || "").split(/\r?\n/).forEach(line => {
+    const l = line.trim();
+    if(/^- /.test(l)){ if(!ul){ h += "<ul>"; ul = true; } h += `<li>${inl(l.slice(2))}</li>`; return; }
+    if(ul){ h += "</ul>"; ul = false; }
+    if(/^# /.test(l)) h += `<h3>${inl(l.slice(2))}</h3>`;
+    else if(l) h += `<p>${inl(l)}</p>`;
+  });
+  return h + (ul ? "</ul>" : "");
+}
+function renderNormas(){
+  const sec = $("sec-normas"), n = S.mt.normas || {}, pub = n.publicado === true && n.texto;
+  let h = `<div class="card"><div class="form-head"><h2>Normas del torneo</h2>${S.org ? `<button class="edit" id="nEdit">Editar normas</button>` : ""}</div>`;
+  if(pub) h += `<div class="normas">${normasHtml(n.texto)}</div>`;
+  else h += `<p class="sub" style="margin:0">La organización publicará aquí las normas muy pronto.</p>`;
+  if(S.org && !pub) h += `<div class="banner warn" style="margin:14px 0 0">Solo lo ve la organización: las normas <b>no están publicadas</b>. Pulsa «Editar normas», revísalas y marca «Publicar».</div>`;
+  sec.innerHTML = h + `</div>`;
+  const b = $("nEdit"); if(b) b.onclick = openNormasEditor;
+}
+
+/* ---------- Edición (solo organización) ---------- */
+function openEditor(html, bind){ $("editModal").innerHTML = html; $("editOverlay").classList.add("show"); bind($("editModal")); }
+function closeEditor(){ $("editOverlay").classList.remove("show"); }
+async function saveMt(path, v, ok){
+  try{ await withTimeout(backend.setMatch(path, v), 15000); closeEditor(); toast(ok); }
+  catch(e){ toast("No se ha podido guardar: " + errText(e), true); }
+}
+function teamOptions(only, sel, emptyLabel){
+  const gs = only ? [only] : GRUPOS;
+  return `<option value="">${esc(emptyLabel)}</option>` + gs.map(g => `<optgroup label="${grupoNombre(g)}">` +
+    parejasDe(g).map((n, i) => `<option value="${g}-${i}"${sel === g + "-" + i ? " selected" : ""}>${esc(n)}</option>`).join("") + `</optgroup>`).join("");
+}
+function openMatchEditor(id){
+  if(!S.org) return;
+  const sl = SLOT[id], p = Object.assign({}, (S.mt.partidos || {})[id] || {}), isG = sl.fase === "grupos";
+  const g0 = isG ? (grupoDe(p.a || p.b) || "") : "";
+  const auto = side => FEED[id] ? "Automático: " + koFrom(FEED[id][side]) : (isG ? "Por asignar" : "Por determinar");
+  const ses = SESIONES[sl.ses];
+  openEditor(`<h3>${esc(isG ? "Partido " + sl.n : koTitle(sl))}</h3>
+    <p>${esc(ses.dia)} ${esc(ses.txt)} a las ${sl.hora} · ${esc(FASES[sl.fase])}</p>
+    ${isG ? `<div class="field"><label>Grupo</label><select id="eG" style="width:100%"><option value="">Elige grupo</option>${GRUPOS.map(g => `<option value="${g}"${g === g0 ? " selected" : ""}>${grupoNombre(g)}</option>`).join("")}</select></div>` : ""}
+    <div class="mgrid">
+      <div class="field" style="margin:0"><label>Pareja 1</label><select id="eA"></select></div>
+      <div class="field" style="margin:0"><label>Tantos</label><input type="text" inputmode="numeric" id="eSA" maxlength="3" value="${isNum(p.sa) ? p.sa : ""}"></div>
+      <div class="field" style="margin:0"><label>Pareja 2</label><select id="eB"></select></div>
+      <div class="field" style="margin:0"><label>Tantos</label><input type="text" inputmode="numeric" id="eSB" maxlength="3" value="${isNum(p.sb) ? p.sb : ""}"></div>
+    </div>
+    <p style="margin:12px 0">Deja los tantos vacíos si el partido aún no se ha jugado.</p>
+    <div class="actions"><button class="btn ghost" id="eCancel">Cancelar</button>${p.a || p.b || isNum(p.sa) ? `<button class="btn danger" id="eClear">Vaciar</button>` : ""}<button class="btn primary" id="eSave">Guardar</button></div>`, m => {
+    const fill = () => { const g = isG ? $("eG").value : ""; if(isG && !g){ $("eA").innerHTML = $("eB").innerHTML = `<option value="">Elige antes el grupo</option>`; return; }
+      $("eA").innerHTML = teamOptions(g, p.a, auto(0)); $("eB").innerHTML = teamOptions(g, p.b, auto(1)); };
+    fill();
+    if(isG) $("eG").onchange = () => { p.a = p.b = ""; fill(); };
+    $("eCancel").onclick = closeEditor;
+    const c = $("eClear"); if(c) c.onclick = () => saveMt("partidos/" + id, null, "Partido vaciado");
+    $("eSave").onclick = () => {
+      const a = $("eA").value, b = $("eB").value, ta = $("eSA").value.trim(), tb = $("eSB").value.trim();
+      if(a && a === b){ toast("Las dos parejas son la misma.", true); return; }
+      if(!!ta !== !!tb){ toast("Pon los tantos de las dos parejas, o ninguno.", true); return; }
+      if(ta && (!/^\d{1,3}$/.test(ta) || !/^\d{1,3}$/.test(tb))){ toast("Los tantos tienen que ser números.", true); return; }
+      if(ta && +ta === +tb){ toast("No puede haber empate.", true); return; }
+      const mm = matchOf(id);
+      if(ta && (!(a || mm.a) || !(b || mm.b))){ toast("Para poner el resultado tienen que estar las dos parejas.", true); return; }
+      const v = {}; if(a) v.a = a; if(b) v.b = b; if(ta){ v.sa = +ta; v.sb = +tb; }
+      saveMt("partidos/" + id, Object.keys(v).length ? v : null, ta ? "Resultado guardado" : "Partido guardado");
+    };
+  });
+}
+function openGroupEditor(g){
+  if(!S.org) return;
+  const ps = parejasDe(g);
+  openEditor(`<h3>${grupoNombre(g)}</h3><p>Nombres de las 8 parejas, como «Nombre Apellido – Nombre Apellido». El orden es el de la imagen de grupos.</p>
+    ${[0,1,2,3,4,5,6,7].map(i => `<div class="field" style="margin-bottom:8px"><input type="text" data-gi="${i}" maxlength="70" value="${esc(ps[i] || "")}" placeholder="Pareja ${i + 1}"></div>`).join("")}
+    <div class="actions"><button class="btn ghost" id="eCancel">Cancelar</button><button class="btn primary" id="eSave">Guardar</button></div>`, m => {
+    $("eCancel").onclick = closeEditor;
+    $("eSave").onclick = () => {
+      const v = Array.prototype.map.call(m.querySelectorAll("[data-gi]"), x => x.value.trim());
+      if(v.some(x => !x)){ toast("Rellena las 8 parejas.", true); return; }
+      saveMt("grupos/" + g, { parejas:v }, grupoNombre(g) + " guardado");
+    };
+  });
+}
+function openNormasEditor(){
+  if(!S.org) return;
+  const n = S.mt.normas || {};
+  openEditor(`<h3>Normas</h3><p>Una línea que empiece por «# » es un título; por «- », un punto de la lista. **texto** sale en negrita. Lo que pone [COMPLETAR] o [REVISAR] es para que lo cambies.</p>
+    <div class="field"><textarea id="nTxt" style="min-height:320px">${esc(n.texto || NORMAS_BORRADOR)}</textarea></div>
+    <div class="field"><label class="switch"><input type="checkbox" id="nPub" ${n.publicado === true ? "checked" : ""}> Publicar (que las vea todo el mundo)</label></div>
+    <div class="actions"><button class="btn ghost" id="eCancel">Cancelar</button><button class="btn primary" id="eSave">Guardar</button></div>`, () => {
+    $("eCancel").onclick = closeEditor;
+    $("eSave").onclick = () => {
+      const t = $("nTxt").value.trim(), pub = $("nPub").checked;
+      if(pub && /\[(COMPLETAR|REVISAR)/.test(t)){ toast("Quedan partes [COMPLETAR] o [REVISAR]: cámbialas antes de publicar.", true); return; }
+      saveMt("normas", { texto:t, publicado:pub, actualizado:Date.now() }, pub ? "Normas publicadas" : "Normas guardadas (sin publicar)");
+    };
+  });
+}
+
 /* ======================= Acceso organización (Google) ======================= */
 $("orgBtn").onclick = async () => {
   try{ if(S.user) await backend.logout(); else await backend.login(); }
@@ -779,11 +1147,17 @@ if(backend){
         p => { S.parejas = p; if(S.tab === "respuestas") renderRespuestas(); },
         e => { S.orgError = e; S.orgLoaded = true; renderBanner(); if(S.tab === "respuestas") renderRespuestas(); });
       toast("Organización: " + u.email);
-      if(!S.editId) setTab("respuestas");
+      if(!S.editId && S.tab === "formulario" && !params.get("ver")) setTab("respuestas");
     }
-    if(!S.org && wasOrg){ backend.unwatchOrg(); S.respuestas = {}; S.parejas = {}; S.orgLoaded = false; setTab("formulario"); }
+    if(!S.org && wasOrg){ backend.unwatchOrg(); S.respuestas = {}; S.parejas = {}; S.orgLoaded = false; closeEditor(); setTab(defaultTab()); }
     renderOrgUi(); renderBanner(); renderHero();
+    if(S.org !== wasOrg && ["horarios","grupos","cuadro","normas"].indexOf(S.tab) >= 0) renderTab(S.tab);
   });
+  /* Cuadrante: grupos, partidos y normas (lectura pública) */
+  backend.onMatches(m => {
+    S.mt = m || {}; S.mtLoaded = true;
+    if(["horarios","grupos","cuadro","normas"].indexOf(S.tab) >= 0) renderTab(S.tab);
+  }, e => { $("globalBanner").insertAdjacentHTML("beforeend", `<div class="banner err">No se pueden leer los horarios (${esc(errText(e))}).</div>`); });
   /* Respuestas de este móvil y la del enlace ?editar=…, leídas una a una por su id */
   (async () => {
     const want = mineIds(), editar = params.get("editar");
@@ -796,7 +1170,7 @@ if(backend){
   })();
 }
 
-renderOrgUi(); renderHero(); renderBanner(); renderStatus(); setTab("formulario");
+renderOrgUi(); renderHero(); renderBanner(); renderStatus(); setTab(params.get("editar") ? "formulario" : defaultTab());
 })();
 </script>
 </body>

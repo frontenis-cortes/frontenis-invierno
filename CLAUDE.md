@@ -31,8 +31,22 @@ frontenisInvierno/
   parejas/p01…p36   → listado de inscritos: num, j1, j2, cabeza (solo la organización)
   respuestas/<id>   → j1, j2, notas, creado, actualizado,
                       dias: { d1: {modo: todo|limites|nada, no: [{de:"18:00", a:"21:00"}]}, d2: … }
-  matches           → RESERVADO PARA EL CUADRANTE (lectura pública; escribe solo la organización)
+  matches           → CUADRANTE (lectura pública; escribe solo la organización)
+    grupos/g1…g5    → { parejas: [8 nombres «Nombre Apellido – Nombre Apellido»] } (orden de grupos.jpg)
+    partidos/<hueco> → { a, b, sa, sb }: a/b = clave de pareja "g3-0" (grupo 3, 1.ª pareja); sa/sb = tantos
+    normas          → { texto, publicado, actualizado } (texto con «# » títulos y «- » puntos)
 ```
+
+### Cuadrante (pestañas Horarios, Grupos, Cuadro final, Normas)
+
+- El horario es fijo en el código (`SESIONES`): un frontón, 140 huecos de 15 min para grupos (S001…S140) y
+  eliminatorias el domingo por la tarde: octavos O1…O8 (20 min), cuartos C1…C4 (25), semis SF1-SF2 (35) y final F.
+- Los ganadores pasan solos al siguiente cruce (`FEED`): C1 = ganador O1 contra ganador O2, etc. Los octavos los
+  rellena la organización (todavía no está decidido cuántos pasan de cada grupo).
+- Clasificación de grupo: ganados, luego diferencia de tantos, luego tantos a favor (`standings`).
+- La organización edita cada partido (parejas y tantos), los nombres de cada grupo y las normas con el botón
+  «Editar». Las normas no se ven hasta que se marcan como publicadas, y no se pueden publicar con [COMPLETAR].
+- Pestaña por defecto: Disponibilidad mientras el plazo esté abierto; después, Horarios. `?ver=horarios` abre esa.
 
 - Hasta que se guardan los Ajustes por primera vez se usa `DEFAULT_CONFIG` del código.
 - Las horas van de 30 en 30 min (`STEP`). Las de madrugada cuentan como final del mismo día (`dayRange`, `abs`).
@@ -66,11 +80,8 @@ frontenisInvierno/
   - campos de 16 px para que el iPhone no haga zoom;
   - JS sin sintaxis demasiado nueva (nada de `?.`/`??` si quieres iOS 12).
 
-## Siguiente: el cuadrante
+## Siguiente
 
-Ideas de partida, sin decidir:
-- Fase de grupos (la imagen está en `grupos.jpg`) y luego eliminatorias, en `frontenisInvierno/matches`.
-- Repartir horarios cruzando las respuestas: en la pestaña Respuestas ya están las barras de cuántas parejas pueden
-  en cada media hora (`canPlay(r, d, t)`) y la exportación a CSV.
-- Las respuestas repetidas de una misma pareja: vale la más reciente (`matchAll()`), las otras salen como «Superada».
-- Vista pública del cuadrante y resultados, y edición solo para la organización.
+- Repartir los 140 partidos de grupos en los huecos cruzando las disponibilidades (`canPlay(r, d, t)`) y guardarlos
+  en `matches/partidos`. Las respuestas repetidas: vale la más reciente (`matchAll()`).
+- Decidir con Jorge cuántas parejas pasan a octavos y cómo se cruzan, y completar las normas.
