@@ -47,6 +47,9 @@ frontenisInvierno/
 - Clasificación de grupo: ganados, luego diferencia de tantos, luego tantos a favor (`standings`).
 - La organización edita cada partido (parejas y tantos), los nombres de cada grupo y las normas con el botón
   «Editar». Las normas no se ven hasta que se marcan como publicadas, y no se pueden publicar con [COMPLETAR].
+- **Oculto al público** hasta que la organización marca en Ajustes «Enseñárselos a todo el mundo»
+  (`config.cuadroPublico`). Mientras tanto el público solo ve el formulario (sin barra de pestañas) y la
+  organización ve las pestañas con un aviso 🔒. Ojo: `matches` sigue siendo de lectura pública en Firebase.
 - Pestaña por defecto: Disponibilidad mientras el plazo esté abierto; después, Horarios. `?ver=horarios` abre esa.
 
 - Hasta que se guardan los Ajustes por primera vez se usa `DEFAULT_CONFIG` del código.

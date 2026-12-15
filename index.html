@@ -267,10 +267,10 @@ table.cl td.pg{font-weight:800}
 <div class="tabs-bar" id="tabsBar">
   <div class="wrap wide">
     <nav class="tabs" id="tabs" role="tablist">
-      <button class="tab" role="tab" data-tab="horarios">Horarios</button>
-      <button class="tab" role="tab" data-tab="grupos">Grupos</button>
-      <button class="tab" role="tab" data-tab="cuadro">Cuadro final</button>
-      <button class="tab" role="tab" data-tab="normas">Normas</button>
+      <button class="tab cuad" role="tab" data-tab="horarios" hidden>Horarios</button>
+      <button class="tab cuad" role="tab" data-tab="grupos" hidden>Grupos</button>
+      <button class="tab cuad" role="tab" data-tab="cuadro" hidden>Cuadro final</button>
+      <button class="tab cuad" role="tab" data-tab="normas" hidden>Normas</button>
       <button class="tab" role="tab" data-tab="formulario">Disponibilidad</button>
       <button class="tab org" role="tab" data-tab="respuestas" hidden>Respuestas <span class="count" id="countTab">0</span></button>
       <button class="tab org" role="tab" data-tab="ajustes" hidden>Ajustes</button>
@@ -351,6 +351,7 @@ const DEFAULT_CONFIG = {
   fechaLimite: "",
   abierta: true,
   aviso: "",
+  cuadroPublico: false,   // false: Horarios, Grupos, Cuadro final y Normas solo los ve la organización
   dias: [
     { id:"d1", nombre:"Viernes", fecha:"8 de enero", desde:"15:00", hasta:"02:00" },
     { id:"d2", nombre:"Sábado",  fecha:"9 de enero", desde:"08:00", hasta:"02:00" }
@@ -503,10 +504,18 @@ function renderHero(){
 }
 const TABS = ["horarios","grupos","cuadro","normas","formulario","respuestas","ajustes"];
 const ORG_TABS = ["respuestas","ajustes"];
+const CUAD_TABS = ["horarios","grupos","cuadro","normas"];
+/* El cuadrante no se enseña al público hasta que la organización lo activa en Ajustes (config.cuadroPublico) */
+function cuadVisible(){ return S.org || S.config.cuadroPublico === true; }
 /* Mientras se pueda rellenar la disponibilidad se abre el formulario; después, los horarios. ?ver=horarios abre esa pestaña. */
-function defaultTab(){ const v = params.get("ver"); if(v && TABS.indexOf(v) >= 0 && ORG_TABS.indexOf(v) < 0) return v; return isOpen() ? "formulario" : "horarios"; }
+function defaultTab(){
+  if(!cuadVisible()) return "formulario";
+  const v = params.get("ver"); if(v && CUAD_TABS.indexOf(v) >= 0) return v;
+  return isOpen() ? "formulario" : "horarios";
+}
 function setTab(t){
   if(TABS.indexOf(t) < 0 || (ORG_TABS.indexOf(t) >= 0 && !S.org)) t = "horarios";
+  if(CUAD_TABS.indexOf(t) >= 0 && !cuadVisible()) t = "formulario";
   S.tab = t;
   document.querySelectorAll(".tab").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === t ? "true" : "false"));
   TABS.forEach(k => $("sec-" + k).hidden = k !== t);
@@ -524,6 +533,9 @@ function renderTab(t){
 }
 function renderOrgUi(){
   document.querySelectorAll(".tab.org").forEach(b => b.hidden = !S.org);
+  document.querySelectorAll(".tab.cuad").forEach(b => b.hidden = !cuadVisible());
+  $("tabsBar").hidden = !cuadVisible();   // al público, sin cuadrante, le basta el formulario (como antes)
+  if(CUAD_TABS.indexOf(S.tab) >= 0 && !cuadVisible()) setTab("formulario");
   $("orgBtn").textContent = S.org ? `Salir de la organización (${S.user.email})` : "Acceso organización";
 }
 function renderBanner(){
@@ -798,6 +810,10 @@ function renderAjustes(){
     </div>
     <div class="field"><label>Aviso para todos <span class="hint">(opcional, sale arriba)</span></label><input type="text" id="cAviso" maxlength="200" value="${esc(d.aviso)}"></div>
   </div>
+  <div class="card"><h2>Horarios, grupos, cuadro final y normas</h2>
+    <p class="sub">Mientras esté desactivado, solo los ve la organización y el público solo ve el formulario de disponibilidad.</p>
+    <label class="switch"><input type="checkbox" id="cCuadro" ${d.cuadroPublico === true ? "checked" : ""}> Enseñárselos a todo el mundo</label>
+  </div>
   <div class="card"><h2>Días y horario de juego</h2><p class="sub">Las parejas eligen sus horas dentro de este horario, de ${STEP} en ${STEP} minutos. Si la hora final es menor que la inicial, se entiende que acaba de madrugada.</p>
     <div id="cDias">${d.dias.map((dia, i) => `
       <div class="cfg-day" data-i="${i}"><div class="row4">
@@ -813,7 +829,7 @@ function renderAjustes(){
   const sync = () => {
     const v = id => $(id).value.trim();
     d.titulo = v("cTitulo"); d.fechas = v("cFechas"); d.lugar = v("cLugar"); d.plazas = v("cPlazas"); d.precio = v("cPrecio"); d.incluye = v("cIncluye");
-    d.fechaLimite = $("cLimite").value; d.abierta = $("cAbierta").checked; d.aviso = v("cAviso");
+    d.fechaLimite = $("cLimite").value; d.abierta = $("cAbierta").checked; d.aviso = v("cAviso"); d.cuadroPublico = $("cCuadro").checked;
     sec.querySelectorAll(".cfg-day").forEach(el => { const dia = d.dias[+el.dataset.i]; ["nombre","fecha","desde","hasta"].forEach(k => dia[k] = el.querySelector(`[data-k="${k}"]`).value.trim()); });
   };
   sec.querySelectorAll("[data-rmday]").forEach(b => b.onclick = () => { sync(); d.dias.splice(+b.dataset.rmday, 1); renderAjustes(); });
@@ -942,6 +958,7 @@ function nextSlotId(){
   const s = SLOTS.find(x => x.fin > now && !matchOf(x.id).has);
   return s ? s.id : "";
 }
+const privNote = () => S.org && S.config.cuadroPublico !== true ? `<div class="banner warn">🔒 <b>Solo lo ve la organización.</b> El público solo ve el formulario de disponibilidad. Para enseñar Horarios, Grupos, Cuadro final y Normas a todos, actívalo en <b>Ajustes</b>.</div>` : "";
 const editBtn = (attr, id) => S.org ? `<button class="edit" ${attr}="${esc(id)}">Editar</button>` : "";
 
 /* ---------- Horarios ---------- */
@@ -960,7 +977,7 @@ function renderHorarios(){
   }
   const q = norm(S.hf.q), g = S.hf.g, next = nextSlotId();
   const asignados = SLOTS.filter(s => s.fase === "grupos" && (matchOf(s.id).a || matchOf(s.id).b)).length;
-  $("hInfo").innerHTML = asignados ? "" : `<div class="banner info" style="margin:0">Los horarios están fijados; <b>los emparejamientos se publicarán cuando tengamos la disponibilidad de todas las parejas.</b></div>`;
+  $("hInfo").innerHTML = privNote() + (asignados ? "" : `<div class="banner info" style="margin:0">Los horarios están fijados; <b>los emparejamientos se publicarán cuando tengamos la disponibilidad de todas las parejas.</b></div>`);
   const keep = m => {
     if(g === "ko" && m.sl.fase === "grupos") return false;
     if(g && g !== "ko" && m.grupo !== g) return false;
@@ -982,7 +999,7 @@ function renderHorarios(){
 /* ---------- Grupos y clasificación ---------- */
 function renderGrupos(){
   const sec = $("sec-grupos");
-  let h = `<div class="card"><h2>Grupos y clasificación</h2><p class="sub" style="margin:0">5 grupos de 8 parejas, todos contra todos. Ordena: partidos ganados (G), después diferencia de tantos (+/−) y después tantos a favor (TF). PJ: jugados · P: perdidos.</p></div><div class="gtables">`;
+  let h = privNote() + `<div class="card"><h2>Grupos y clasificación</h2><p class="sub" style="margin:0">5 grupos de 8 parejas, todos contra todos. Ordena: partidos ganados (G), después diferencia de tantos (+/−) y después tantos a favor (TF). PJ: jugados · P: perdidos.</p></div><div class="gtables">`;
   GRUPOS.forEach(g => {
     const rows = standings(g);
     h += `<div class="gcard"><div class="gcard-h"><span>${grupoNombre(g)}</span>${editBtn("data-eg", g)}</div><div class="gcard-b">` +
@@ -1000,7 +1017,7 @@ function renderGrupos(){
 function renderCuadro(){
   const sec = $("sec-cuadro");
   const fin = matchOf("F");
-  let h = `<div class="card"><h2>Cuadro final</h2><p class="sub" style="margin:0">Domingo 10 de enero por la tarde. Pasan a octavos 16 parejas: las 3 primeras de cada grupo y el mejor 4.º (A = Grupo 1, B = Grupo 2, C = Grupo 3, D = Grupo 4, E = Grupo 5). Cuando termina un grupo, sus clasificados aparecen aquí solos, y cada ganador avanza solo al siguiente cruce.</p></div>`;
+  let h = privNote() + `<div class="card"><h2>Cuadro final</h2><p class="sub" style="margin:0">Domingo 10 de enero por la tarde. Pasan a octavos 16 parejas: las 3 primeras de cada grupo y el mejor 4.º (A = Grupo 1, B = Grupo 2, C = Grupo 3, D = Grupo 4, E = Grupo 5). Cuando termina un grupo, sus clasificados aparecen aquí solos, y cada ganador avanza solo al siguiente cruce.</p></div>`;
   if(fin.win) h += `<div class="banner info" style="font-size:16px">🏆 <b>Campeones: ${esc(teamName(fin.win))}</b></div>`;
   h += `<div class="bracket">` + ["octavos","cuartos","semis","final"].map(f => {
     const s = SESIONES.find(x => x.fase === f);
@@ -1050,7 +1067,7 @@ function normasHtml(t){
 }
 function renderNormas(){
   const sec = $("sec-normas"), n = S.mt.normas || {}, pub = n.publicado === true && n.texto;
-  let h = `<div class="card"><div class="form-head"><h2>Normas del torneo</h2>${S.org ? `<button class="edit" id="nEdit">Editar normas</button>` : ""}</div>`;
+  let h = privNote() + `<div class="card"><div class="form-head"><h2>Normas del torneo</h2>${S.org ? `<button class="edit" id="nEdit">Editar normas</button>` : ""}</div>`;
   if(pub) h += `<div class="normas">${normasHtml(n.texto)}</div>`;
   else h += `<p class="sub" style="margin:0">La organización publicará aquí las normas muy pronto.</p>`;
   if(S.org && !pub) h += `<div class="banner warn" style="margin:14px 0 0">Solo lo ve la organización: las normas <b>no están publicadas</b>. Pulsa «Editar normas», revísalas y marca «Publicar».</div>`;
@@ -1161,8 +1178,9 @@ if(backend){
   backend.onConfig(c => {
     const j = JSON.stringify(c || null), changed = j !== lastConfigJson; lastConfigJson = j;
     S.configFromDb = !!c; S.config = fillConfig(c);
-    renderHero(); renderBanner();
+    renderHero(); renderBanner(); renderOrgUi();
     if(changed){
+      if(CUAD_TABS.indexOf(S.tab) >= 0) renderTab(S.tab);
       if(S.tab === "formulario" && !S.done) renderMain();
       if(S.tab === "respuestas") renderRespuestas();
       if(S.tab === "ajustes"){ draft = null; renderAjustes(); }
